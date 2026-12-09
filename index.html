@@ -427,5 +427,33 @@
         </div>
       </footer>
     </main>
+
+    <script>
+      // Klik menu: scroll halus, tapi alamat tetap bersih (tanpa #)
+      document
+        .querySelectorAll('a[href^="/#"], a[href^="#"]')
+        .forEach(function (link) {
+          link.addEventListener("click", function (e) {
+            var id = link.getAttribute("href").split("#")[1];
+            var target = document.getElementById(id);
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: "smooth" });
+            history.replaceState(null, "", location.pathname);
+          });
+        });
+
+      // Kalau datang dari halaman lain lewat link /#projects:
+      // scroll ke bagian itu lalu hapus # dari alamat
+      window.addEventListener("load", function () {
+        if (location.hash) {
+          var t = document.getElementById(location.hash.slice(1));
+          if (t) {
+            t.scrollIntoView();
+            history.replaceState(null, "", location.pathname);
+          }
+        }
+      });
+    </script>
   </body>
 </html>

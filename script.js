@@ -174,11 +174,8 @@
   });
 
   /* ===== Hero: animasi pixel art 16-bit (canvas 480x160, background transparan) =====
-     Alur: keluar sekolah > pakai jaket+helm > jalanan (kamera bergeser) > lampu merah >
-     kantor muncul > tiba, ganti baju kerja > naik tangga melingkar ke lantai 2.
-     Tambahan: 6 siswa di trotoar sekolah, lalu lintas lajur kiri (lajur atas ke kanan,
-     lajur bawah ke kiri) yang patuh lampu merah dan tidak pernah saling tabrak,
-     sein kiri berkedip, dan Indira menoleh sebelum berangkat / berhenti / belok. */
+     Alur: keluar sekolah > pakai jaket+helm > jalanan (kamera bergeser) > kantor muncul >
+     tiba, ganti baju kerja > naik tangga melingkar ke lantai 2. Suasana musim gugur. */
   var cv = $("#px");
   if (cv) {
     var g = cv.getContext("2d"),
@@ -613,12 +610,11 @@
       if (f) R(cx, cy - 3, 1, 6, "#6B7080");
       else R(cx - 3, cy, 6, 1, "#6B7080");
     }
-    /* Yamaha Grand Filano navy: jok coklat, lampu bulat, spion, knalpot silver.
-       by = garis tanah (y roda bawah). bl = sein kiri menyala (kuning-oranye). */
-    function scooter(x, f, by, N, N2, bl) {
-      var y = by;
-      N = N || "#1D2F6F";
-      N2 = N2 || "#34489A";
+    /* Yamaha Grand Filano navy: jok coklat, lampu bulat, spion, knalpot silver */
+    function scooter(x, f, bob) {
+      var y = GY + bob,
+        N = "#1D2F6F",
+        N2 = "#34489A";
       wheel(x + 6, y - 4, f);
       wheel(x + 27, y - 4, f);
       R(x - 1, y - 8, 7, 3, "#C7CCD4");
@@ -641,14 +637,10 @@
       R(x + 22, y - 24, 2, 1, "#111");
       R(x + 24, y - 27, 1, 3, "#999");
       R(x + 23, y - 28, 3, 2, "#D5D9E0");
-      if (bl) {
-        R(x + 27, y - 21, 3, 2, "#FFB020");
-        R(x - 2, y - 13, 3, 2, "#FFB020");
-      }
     }
     /* o: 0 seragam SMA (kemeja abu muda, rok biru keabuan, dasi 2 garis), 1 jaket coklat + helm putih,
-          3 jaket coklat tanpa helm, 2 baju kerja rapi. lk = 1: menoleh ke belakang (nengok). */
-    function girl(x, y, f, o, sit, push, lk) {
+          3 jaket coklat tanpa helm, 2 baju kerja rapi. */
+    function girl(x, y, f, o, sit, push) {
       var skin = "#F2C6A0",
         hair = "#1A1414",
         shirt = o === 2 ? "#F4F1EA" : "#D8DDEA";
@@ -658,27 +650,15 @@
       if (o === 1) {
         R(x - 1, y - 19, 3, 12, hair);
         R(x + 1, y - 26, 8, 7, "#F5F5F5");
-        if (lk) {
-          R(x + 1, y - 22, 4, 4, skin);
-          R(x + 1, y - 23, 4, 1, "#9FB2C8");
-          R(x + 5, y - 20, 4, 1, "#D6D6D6");
-        } else {
-          R(x + 5, y - 22, 4, 4, skin);
-          R(x + 5, y - 23, 4, 1, "#9FB2C8");
-          R(x + 1, y - 20, 4, 1, "#D6D6D6");
-        }
+        R(x + 5, y - 22, 4, 4, skin);
+        R(x + 5, y - 23, 4, 1, "#9FB2C8");
+        R(x + 1, y - 20, 4, 1, "#D6D6D6");
       } else {
         R(x - 1, y - 22, 3, 15, hair);
         R(x + 1, y - 24, 7, 3, hair);
-        if (lk) {
-          R(x + 1, y - 21, 6, 4, skin);
-          R(x + 1, y - 20, 3, 1, "#5B9E9A");
-          R(x + 2, y - 20, 1, 1, "#222");
-        } else {
-          R(x + 2, y - 21, 6, 4, skin);
-          R(x + 5, y - 20, 3, 1, "#5B9E9A");
-          R(x + 6, y - 20, 1, 1, "#222");
-        }
+        R(x + 2, y - 21, 6, 4, skin);
+        R(x + 5, y - 20, 3, 1, "#5B9E9A");
+        R(x + 6, y - 20, 1, 1, "#222");
       }
       if (o === 1 || o === 3) {
         R(x + 1, y - 17, 7, 7, jk);
@@ -707,12 +687,6 @@
         R(x + 5, y - 6, 5, 2, skin);
         R(x + 9, y - 4, 1, 6, skin);
         R(x + 9, y + 2, 3, 1, "#111");
-        /* lengan ke setang */
-        if (o === 1) {
-          R(x + 7, y - 15, 5, 2, "#946B47");
-          R(x + 11, y - 13, 5, 2, "#946B47");
-          R(x + 15, y - 13, 3, 2, "#111");
-        }
       } else {
         var a = f ? 1 : 0,
           lb = o === 2 ? 0 : 3,
@@ -742,527 +716,17 @@
         R(x + p[0] - 1, y + p[1], 3, 1, "#FFD84D");
       });
     }
-
-    /* ===== Timeline bersama: dipakai Indira, lalu lintas, dan lampu merah =====
-       Semua posisi dihitung dari waktu T, jadi loop selalu sinkron. */
-    var EZ = function (q) {
-      return (1 - Math.cos(cl(q) * Math.PI)) / 2;
-    };
-    function tline(T) {
+    function frame(T) {
       var Tt = T - 1500,
         t = Tt < TP ? Tt : Tt < TP + PZ ? TP : Tt - PZ,
-        s2 = cl((t - 16000) / 1200),
-        pp = cl((t - 2400) / 1800),
-        cam = C1 * EZ((t - 6200) / 5000) + (CF - C1) * EZ((t - 11200) / 5000),
-        sx = 212 + 43 * pp + 20 * cl((t - 6200) / 1500) + 12 * s2;
-      return {
-        Tt: Tt,
-        t: t,
-        paused: Tt >= TP && Tt < TP + PZ,
-        cam: cam,
-        pp: pp,
-        s2: s2,
-        sx: sx,
-        sy: -13 + 9 * pp - 9 * s2,
-        ax: sx + cam,
-      };
-    }
-    /* lampu: 0 merah, 1 kuning, 2 hijau (zebra cross di x=646, tiang lampu di x=662) */
-    function lightAt(T) {
-      var u = T - 1500 - TP;
-      return u < -1500 ? 2 : u < -700 ? 1 : u < 2400 ? 0 : u < 3400 ? 1 : 2;
-    }
-
-    /* ===== 6 siswa di trotoar sekolah (kemeja abu muda + celana/rok biru keabuan) =====
-       wp = titik jalan bolak-balik, sp = kecepatan (px/detik), idle = lama diam di tiap titik.
-       Saat diam, siswa menghadap satu arah lalu nengok ke arah sebaliknya, baru jalan lagi. */
-    var STU = [
-      { g: 1, h: "#1A1414", st: "bob", ex: -1, wp: [14, 38, 26], sp: 11, idle: [2600, 1700, 2100], o: 0 },
-      { g: 0, h: "#3B2A20", st: 1, ex: -1, bag: "#3B4B6B", wp: [50, 78], sp: 13, idle: [1800, 2500], o: 900 },
-      { g: 1, h: "#2B1B14", st: "long", ex: -1, wp: [88, 112, 96], sp: 10, idle: [2200, 2800, 1500], o: 400 },
-      /* cowok ganteng ala bule: rambut pirang, kulit lebih cerah, lebih tinggi 2 piksel */
-      { g: 0, h: "#E6C25A", sk: "#F9E0C8", st: 2, ex: 1, wp: [126, 152], sp: 12, idle: [3000, 2000], o: 1700 },
-      { g: 1, h: "#3A2418", st: "pony", ex: -1, bag: "#8A4B5A", wp: [168, 190, 178], sp: 11, idle: [1900, 2400, 2600], o: 2300 },
-      { g: 0, h: "#16161A", st: 0, ex: -1, bag: "#2F6B4F", wp: [204, 226], sp: 10, idle: [2400, 1600], o: 1100 },
-    ];
-    function mkStu(S) {
-      var c = 0,
-        n = S.wp.length,
-        i,
-        d,
-        nx,
-        pv,
-        iw;
-      S.seg = [];
-      for (i = 0; i < n; i++) {
-        pv = S.wp[(i + n - 1) % n];
-        iw = S.idle[i % S.idle.length];
-        S.seg.push([c, iw, S.wp[i], S.wp[i], 0, S.wp[i] >= pv ? 1 : -1]);
-        c += iw;
-        nx = S.wp[(i + 1) % n];
-        d = (Math.abs(nx - S.wp[i]) / S.sp) * 1000;
-        S.seg.push([c, d, S.wp[i], nx, 1, nx >= S.wp[i] ? 1 : -1]);
-        c += d;
-      }
-      S.P = c;
-    }
-    STU.forEach(mkStu);
-    function stuAt(S, T) {
-      var c = (T + S.o) % S.P,
-        i = S.seg.length - 1,
-        s,
-        u;
-      while (i > 0 && c < S.seg[i][0]) i--;
-      s = S.seg[i];
-      u = (c - s[0]) / s[1];
-      if (s[4]) return { x: s[2] + (s[3] - s[2]) * u, mv: 1, d: s[5] };
-      return { x: s[2], mv: 0, d: u < 0.55 ? s[5] : -s[5] };
-    }
-    /* x = kiri sprite (lebar 9), y = garis kaki. d = arah hadap (1 kanan, -1 kiri) */
-    function stu(x, y, S, d, mv, f) {
-      var P = function (lx, ly, w, h, c) {
-          R(d > 0 ? x + lx : x + 9 - lx - w, y + ly, w, h, c);
-        },
-        ex = S.ex,
-        sk = S.sk || "#F2C6A0",
-        sh = "#D8DEEA",
-        bt = S.g ? "#7F96BA" : "#6F86AA",
-        dk = "#15171E",
-        h = S.h,
-        a = mv ? (f ? 3 : 1) : 2,
-        b = mv ? (f ? 4 : 6) : 5,
-        sw = mv && f ? 1 : 0,
-        sw2 = mv && !f ? 1 : 0;
-      if (S.bag) P(-1, -13 - ex, 2, 6, S.bag);
-      /* kaki + sepatu */
-      if (S.g) {
-        P(a, -4, 1, 3, sk);
-        P(b, -4, 1, 3, sk);
-        P(a, -2, 1, 1, "#fff");
-        P(b, -2, 1, 1, "#fff");
-      } else {
-        P(a, -4, 2, 3, bt);
-        P(b, -4, 2, 3, bt);
-      }
-      P(a, -1, 2, 1, dk);
-      P(b, -1, 2, 1, dk);
-      /* rok / celana */
-      if (S.g) P(1, -8 - ex, 7, 4 + ex, bt);
-      else {
-        P(2, -8 - ex, 5, 4 + ex, bt);
-        P(2, -8 - ex, 5, 1, dk);
-      }
-      /* kemeja */
-      P(1, -15 - ex, 7, 7, sh);
-      P(3, -15 - ex, 3, 1, "#fff");
-      P(5, -13 - ex, 2, 2, "#C3CBDA");
-      if (!S.g) P(4, -14 - ex, 1, 4, "#2B3A66");
-      /* lengan */
-      P(0, -14 - ex + sw, 1, 5, sh);
-      P(8, -14 - ex + sw2, 1, 5, sh);
-      P(0, -9 - ex + sw, 1, 1, sk);
-      P(8, -9 - ex + sw2, 1, 1, sk);
-      /* leher + kepala */
-      P(3, -16 - ex, 3, 1, sk);
-      P(2, -21 - ex, 5, 5, sk);
-      P(5, -19 - ex, 1, 1, "#222");
-      /* rambut */
-      if (S.st === "bob") {
-        P(1, -23 - ex, 6, 3, h);
-        P(0, -22 - ex, 2, 7, h);
-        P(5, -22 - ex, 2, 1, h);
-      } else if (S.st === "long") {
-        P(1, -23 - ex, 6, 3, h);
-        P(0, -22 - ex, 2, 12, h);
-        P(5, -22 - ex, 2, 1, h);
-      } else if (S.st === "pony") {
-        P(1, -23 - ex, 6, 3, h);
-        P(0, -22 - ex, 1, 3, h);
-        P(0, -20 - ex, 1, 1, "#E24A6A");
-        P(-1, -19 - ex, 2, 7, h);
-        P(5, -22 - ex, 2, 1, h);
-      } else if (S.st === 1) {
-        P(1, -24 - ex, 7, 3, h);
-        P(0, -22 - ex, 2, 4, h);
-        P(5, -21 - ex, 3, 1, h);
-      } else if (S.st === 2) {
-        P(1, -24 - ex, 7, 3, h);
-        P(0, -22 - ex, 2, 3, h);
-        P(5, -21 - ex, 3, 1, h);
-        P(3, -24 - ex, 3, 1, "#F4DD8A");
-      } else {
-        P(1, -23 - ex, 6, 2, h);
-        P(1, -21 - ex, 1, 3, h);
-        P(5, -22 - ex, 2, 1, h);
-      }
-    }
-    function drawStudents(T, cam) {
-      for (var n = 0; n < STU.length; n++) {
-        var S = STU[n],
-          a = stuAt(S, T),
-          x = Math.round(a.x - cam) - 4;
-        if (x < -14 || x > W + 4) continue;
-        stu(x, 127, S, a.d, a.mv, ((T / 170) | 0) % 2);
-      }
-    }
-
-    /* ===== Kendaraan (semua menghadap kanan; yang ke kiri dicerminkan) =====
-       x = ujung belakang, B = garis tanah. br = lampu rem menyala, f = frame putaran roda. */
-    var NV = "#142850",
-      AC = "#2F6FD8",
-      CH = "#D8DEE9",
-      RD = "#9B111E";
-    function tire(cx, cy, r, f) {
-      blob(cx, cy, r, r, "#15171E");
-      blob(cx, cy, r - 2, r - 2, "#9AA0A6");
-      R(cx - 1, cy - 1, 2, 2, "#3A3F4A");
-      if (f) R(cx, cy - r + 2, 1, 2 * r - 3, "#5A5F6B");
-      else R(cx - r + 2, cy, 2 * r - 3, 1, "#5A5F6B");
-    }
-    /* pengendara scooter (helm, jaket, lengan ke setang, kaki di pijakan) */
-    function rider(x, B, hc, jc, pc) {
-      var rx = x + 6,
-        y = B - 12;
-      R(rx + 1, y - 26, 8, 7, hc);
-      R(rx + 5, y - 22, 4, 4, "#E8B890");
-      R(rx + 5, y - 23, 4, 1, "#9FB2C8");
-      R(rx + 1, y - 17, 7, 7, jc);
-      R(rx + 2, y - 10, 5, 2, pc);
-      R(rx + 6, y - 12, 10, 1, pc);
-      R(rx + 5, y - 6, 5, 2, pc);
-      R(rx + 9, y - 4, 1, 6, pc);
-      R(rx + 9, y + 2, 3, 1, "#111");
-      R(rx + 7, y - 15, 5, 2, jc);
-      R(rx + 11, y - 13, 5, 2, jc);
-      R(rx + 15, y - 13, 3, 2, "#111");
-    }
-    /* Motor Ninja: sport fairing navy, windshield, knalpot, pengendara menunduk */
-    function dNinja(x, B, br, f) {
-      wheel(x + 6, B - 4, f);
-      wheel(x + 25, B - 4, f);
-      R(x, B - 7, 9, 2, "#B8BEC6");
-      R(x, B - 7, 2, 2, "#7A808A");
-      R(x + 8, B - 10, 11, 5, "#2A2F3A");
-      R(x + 25, B - 9, 2, 6, "#9AA0A6");
-      R(x, B - 13, 8, 3, NV);
-      R(x + 1, B - 14, 6, 1, AC);
-      R(x, B - 13, 2, 2, br ? "#FF3B30" : "#8A1A1A");
-      R(x + 6, B - 13, 8, 2, "#15171E");
-      R(x + 10, B - 15, 10, 6, NV);
-      R(x + 11, B - 15, 8, 1, AC);
-      R(x + 12, B - 12, 6, 1, AC);
-      R(x + 19, B - 15, 7, 7, NV);
-      R(x + 25, B - 13, 5, 5, NV);
-      R(x + 28, B - 12, 2, 1, "#FFF6C8");
-      R(x + 22, B - 19, 3, 4, "#9FC8F0");
-      R(x + 21, B - 19, 1, 4, AC);
-      /* pengendara */
-      R(x + 10, B - 14, 8, 2, "#2B3A66");
-      R(x + 16, B - 12, 2, 5, "#2B3A66");
-      R(x + 15, B - 7, 5, 2, "#111");
-      R(x + 9, B - 21, 9, 7, "#23283A");
-      R(x + 10, B - 20, 5, 1, "#3A4260");
-      R(x + 7, B - 15, 4, 2, "#23283A");
-      R(x + 16, B - 19, 7, 2, "#23283A");
-      R(x + 22, B - 19, 3, 2, "#15171E");
-      R(x + 17, B - 27, 7, 6, "#E8ECF2");
-      R(x + 21, B - 25, 3, 2, "#1A2A44");
-      R(x + 18, B - 27, 4, 1, AC);
-    }
-    /* Harley-Davidson: cruiser merah crimson, krom, setang tinggi, knalpot ganda */
-    function dHarley(x, B, br, f) {
-      tire(x + 7, B - 5, 5, f);
-      tire(x + 33, B - 5, 5, f);
-      R(x + 1, B - 9, 17, 2, CH);
-      R(x, B - 9, 2, 2, "#8A909C");
-      R(x + 2, B - 6, 16, 1, "#9AA0A6");
-      R(x + 2, B - 13, 11, 2, RD);
-      R(x, B - 12, 3, 2, RD);
-      R(x, B - 12, 1, 2, br ? "#FF3B30" : "#7A1818");
-      R(x + 10, B - 14, 9, 2, "#15171E");
-      R(x + 14, B - 12, 11, 6, "#2A2F3A");
-      R(x + 15, B - 12, 9, 1, CH);
-      R(x + 15, B - 9, 9, 1, CH);
-      R(x + 19, B - 17, 10, 5, RD);
-      R(x + 20, B - 17, 8, 1, "#D6404E");
-      R(x + 19, B - 13, 10, 1, CH);
-      R(x + 31, B - 16, 2, 11, CH);
-      R(x + 29, B - 12, 8, 1, RD);
-      R(x + 33, B - 19, 5, 5, CH);
-      R(x + 35, B - 18, 2, 3, "#FFF6C8");
-      R(x + 30, B - 23, 1, 7, CH);
-      R(x + 27, B - 23, 5, 1, CH);
-      R(x + 26, B - 23, 2, 1, "#111");
-      /* pengendara tegak */
-      R(x + 12, B - 18, 7, 4, "#2B3A66");
-      R(x + 18, B - 17, 8, 2, "#2B3A66");
-      R(x + 25, B - 15, 2, 6, "#2B3A66");
-      R(x + 24, B - 9, 5, 2, "#111");
-      R(x + 14, B - 27, 7, 9, "#1A1A22");
-      R(x + 15, B - 24, 1, 1, CH);
-      R(x + 17, B - 22, 1, 1, CH);
-      R(x + 20, B - 26, 4, 2, "#1A1A22");
-      R(x + 23, B - 25, 3, 2, "#1A1A22");
-      R(x + 26, B - 24, 2, 2, "#111");
-      R(x + 16, B - 33, 7, 5, "#1A1A22");
-      R(x + 21, B - 30, 3, 1, "#1A1A22");
-      R(x + 20, B - 29, 3, 3, "#E8B890");
-      R(x + 21, B - 28, 2, 1, "#111");
-    }
-    /* Porsche: coupe putih, bodi rendah aerodinamis, spoiler hitam, velg sport */
-    function dPorsche(x, B, br, f) {
-      var WH = "#F8F9FA",
-        BK = "#15171E";
-      R(x + 1, B - 10, 41, 5, WH);
-      R(x + 1, B - 6, 41, 1, "#C9CED6");
-      R(x, B - 9, 2, 3, WH);
-      R(x + 1, B - 12, 12, 2, WH);
-      R(x + 29, B - 12, 12, 2, WH);
-      R(x + 40, B - 11, 3, 3, WH);
-      R(x + 12, B - 15, 15, 5, WH);
-      R(x + 26, B - 14, 2, 3, "#27324A");
-      R(x + 28, B - 13, 2, 2, "#27324A");
-      R(x + 14, B - 14, 11, 3, "#27324A");
-      R(x + 19, B - 14, 1, 3, WH);
-      R(x + 15, B - 14, 4, 1, "#5A7FB0");
-      R(x + 21, B - 13, 3, 2, "#E8B890");
-      R(x + 21, B - 14, 3, 1, "#2B1B14");
-      R(x, B - 14, 6, 1, BK);
-      R(x + 2, B - 13, 1, 3, BK);
-      R(x + 22, B - 10, 1, 4, "#C9CED6");
-      R(x + 38, B - 8, 3, 2, BK);
-      R(x + 40, B - 11, 3, 1, "#FFF6C8");
-      R(x, B - 10, 2, 1, br ? "#FF3B30" : "#A01818");
-      R(x + 4, B - 5, 35, 2, "#2A2F3A");
-      R(x + 4, B - 9, 12, 5, "#1F2229");
-      R(x + 28, B - 9, 12, 5, "#1F2229");
-      tire(x + 9, B - 4, 4, f);
-      tire(x + 34, B - 4, 4, f);
-    }
-    /* Toyota Fortuner: SUV hitam tinggi gagah, ban besar, rak atap krom */
-    function dFortuner(x, B, br, f) {
-      var BK = "#181A1F",
-        C2 = "#5A5F6B",
-        GL = "#2A3550";
-      R(x + 1, B - 15, 45, 9, BK);
-      R(x + 34, B - 17, 12, 2, BK);
-      R(x + 45, B - 15, 2, 9, BK);
-      R(x + 45, B - 14, 2, 5, "#8A909C");
-      R(x + 45, B - 16, 2, 2, "#FFF6C8");
-      R(x + 6, B - 25, 29, 10, BK);
-      R(x + 8, B - 26, 24, 1, C2);
-      R(x + 8, B - 24, 10, 6, GL);
-      R(x + 19, B - 24, 8, 6, GL);
-      R(x + 28, B - 24, 6, 6, GL);
-      R(x + 34, B - 22, 2, 5, GL);
-      R(x + 36, B - 19, 2, 3, GL);
-      R(x + 9, B - 24, 3, 1, "#6C82B0");
-      R(x + 29, B - 22, 3, 3, "#E8B890");
-      R(x + 29, B - 23, 3, 1, "#2B1B14");
-      R(x, B - 10, 3, 4, C2);
-      R(x + 44, B - 9, 3, 3, C2);
-      R(x, B - 14, 2, 4, br ? "#FF3B30" : "#9A1F25");
-      R(x + 3, B - 12, 41, 1, C2);
-      R(x + 20, B - 14, 2, 1, "#8A909C");
-      R(x + 5, B - 12, 13, 6, "#0E0F13");
-      R(x + 31, B - 12, 13, 6, "#0E0F13");
-      tire(x + 11, B - 5, 5, f);
-      tire(x + 37, B - 5, 5, f);
-    }
-    /* scooter matic merah dengan pengendara */
-    function dVario(x, B, br, f) {
-      scooter(x + 1, f, B, "#A82A2A", "#D65A5A", 0);
-      rider(x + 1, B, "#2B2B33", "#2F6B4F", "#33415C");
-    }
-    var KIND = {
-      ninja: { len: 31, vm: 100, draw: dNinja },
-      harley: { len: 40, vm: 88, draw: dHarley },
-      porsche: { len: 43, vm: 96, draw: dPorsche },
-      fortuner: { len: 47, vm: 84, draw: dFortuner },
-      vario: { len: 32, vm: 82, draw: dVario },
-    };
-
-    /* ===== Simulasi lalu lintas (dihitung sekali di awal, deterministik) =====
-       lajur 0 (atas, y 129-137) -> KANAN, lajur 1 (bawah, y 139-149) -> KIRI.
-       Aturan: tidak ada yang pindah lajur / menyalip, tiap kendaraan menjaga jarak aman dari
-       yang di depannya (termasuk dari motor Indira), dan berhenti di garis henti saat lampu
-       merah / kuning (lajur atas berhenti sebelum zebra di x=644, lajur bawah di x=664). */
-    var DT = 33,
-      NS = Math.ceil(L / DT) + 3,
-      BRK = 130,
-      ACC = 65,
-      VS = [];
-    /* [waktu muncul (ms), lajur, jenis]. Lajur atas selalu muncul DI BELAKANG motor Indira. */
-    var SCH = [
-      [8200, 1, "porsche"],
-      [7800, 0, "ninja"],
-      [9400, 1, "vario"],
-      [8700, 0, "fortuner"],
-      [10400, 1, "ninja"],
-      [9600, 0, "harley"],
-      [11600, 1, "fortuner"],
-      [12800, 1, "harley"],
-      [13700, 1, "porsche"],
-      [17600, 1, "vario"],
-      [18000, 0, "porsche"],
-      [19500, 1, "porsche"],
-      [22000, 1, "fortuner"],
-      [23500, 0, "vario"],
-      [24500, 1, "ninja"],
-      [26500, 0, "fortuner"],
-      [27200, 1, "harley"],
-    ];
-    function simulate() {
-      var dt = DT / 1000,
-        k,
-        n,
-        i,
-        v,
-        u,
-        T,
-        m,
-        m2,
-        ls,
-        av,
-        x0,
-        ok,
-        gp,
-        bg,
-        bv,
-        vt,
-        lg,
-        dv;
-      SCH.forEach(function (s) {
-        var K = KIND[s[2]];
-        VS.push({
-          st: s[0],
-          lane: s[1],
-          K: K,
-          len: K.len,
-          vm: K.vm * (s[1] ? 1 : 1.25),
-          act: 0,
-          done: 0,
-          x: 0,
-          v: 0,
-          nv: 0,
-          br: 0,
-          P: new Float32Array(NS).fill(NaN),
-          B: new Uint8Array(NS),
-        });
-      });
-      for (k = 0; k < NS; k++) {
-        T = k * DT;
-        m = tline(T);
-        m2 = tline(T + DT);
-        ls = lightAt(T);
-        av = { on: m.t >= 4200 && m.s2 < 0.5, x: m.ax, v: (m2.ax - m.ax) / dt };
-        /* muncul di luar layar, hanya kalau ruangnya kosong */
-        for (n = 0; n < VS.length; n++) {
-          v = VS[n];
-          if (v.act || v.done || T < v.st) continue;
-          x0 = v.lane ? m.cam + W + 40 : m.cam - v.len - 40;
-          ok = true;
-          for (i = 0; i < VS.length; i++) {
-            u = VS[i];
-            if (!u.act || u.lane !== v.lane) continue;
-            if (Math.max(u.x - (x0 + v.len), x0 - (u.x + u.len)) < 30) ok = false;
-          }
-          if (ok) {
-            v.act = 1;
-            v.x = x0;
-            v.v = v.vm * 0.8;
-          }
-        }
-        /* hitung kecepatan baru */
-        for (n = 0; n < VS.length; n++) {
-          v = VS[n];
-          if (!v.act) continue;
-          bg = 1e9;
-          bv = 0;
-          for (i = 0; i < VS.length; i++) {
-            u = VS[i];
-            if (u === v || !u.act || u.lane !== v.lane) continue;
-            gp = v.lane ? v.x - (u.x + u.len) : u.x - (v.x + v.len);
-            if (gp >= -1 && gp < bg) {
-              bg = gp;
-              bv = u.v;
-            }
-          }
-          if (!v.lane && av.on) {
-            gp = av.x - 2 - (v.x + v.len);
-            if (gp >= -1 && gp < bg) {
-              bg = gp;
-              bv = av.v;
-            }
-          }
-          vt = v.vm;
-          if (bg < 1e9)
-            vt = Math.min(vt, Math.sqrt(bv * bv + 2 * BRK * Math.max(0, bg - 8 - 0.15 * v.v)));
-          lg = v.lane ? v.x - 664 : 644 - (v.x + v.len);
-          if (ls !== 2 && lg > -3 && (v.v < 3 || lg >= ((v.v * v.v) / (2 * BRK)) * 0.8))
-            vt = Math.min(vt, Math.sqrt(2 * BRK * Math.max(0, lg - 2 - 0.15 * v.v)));
-          dv = vt - v.v;
-          v.nv = Math.max(0, v.v + Math.max(-BRK * dt, Math.min(ACC * dt, dv)));
-          v.br = dv < -4 || v.nv < 2 ? 1 : 0;
-        }
-        /* simpan posisi, lalu geser */
-        for (n = 0; n < VS.length; n++) {
-          v = VS[n];
-          if (!v.act) continue;
-          v.P[k] = v.x;
-          v.B[k] = v.br;
-          v.v = v.nv;
-          v.x += (v.lane ? -1 : 1) * v.v * dt;
-          if (v.lane ? v.x + v.len < m.cam - 90 : v.x > m.cam + W + 90) {
-            v.act = 0;
-            v.done = 1;
-          }
-        }
-      }
-    }
-    simulate();
-    function drawTraffic(T, cam, lane) {
-      var q = T / DT,
-        i = q | 0,
-        fr = q - i,
-        n,
-        v,
-        a,
-        b,
-        x,
-        sx,
-        mg,
-        f;
-      for (n = 0; n < VS.length; n++) {
-        v = VS[n];
-        if (v.lane !== lane) continue;
-        a = v.P[i];
-        b = v.P[i + 1];
-        if (a !== a && b !== b) continue;
-        x = a !== a ? b : b !== b ? a : a + (b - a) * fr;
-        sx = Math.round(x - cam);
-        if (sx < -60 || sx > W + 20) continue;
-        mg = a === a && b === b && Math.abs(b - a) > 0.12;
-        f = mg ? ((T / 90) | 0) % 2 : 0;
-        g.save();
-        if (lane) {
-          g.translate(2 * sx + v.len, 0);
-          g.scale(-1, 1);
-        }
-        v.K.draw(sx, lane ? 148 : 136, v.B[i], f);
-        g.restore();
-      }
-    }
-
-    function frame(T) {
-      var m = tline(T),
-        t = m.t,
-        Tt = m.Tt,
-        paused = m.paused,
-        cam = m.cam;
+        paused = Tt >= TP && Tt < TP + PZ;
       g.clearRect(0, 0, W, 160);
       g.globalAlpha = T < 500 ? T / 500 : T > L - 800 ? (L - T) / 800 : 1;
       var i,
+        E = function (q) {
+          return (1 - Math.cos(cl(q) * Math.PI)) / 2;
+        },
+        cam = C1 * E((t - 6200) / 5000) + (CF - C1) * E((t - 11200) / 5000),
         ox = 340 + CF - cam;
       sun(262, 28, T);
       var CY = [16, 44, 26, 58, 12],
@@ -1285,7 +749,9 @@
         var tx = d[0] - cam;
         if (tx > -40 && tx < W + 10) tree(tx, d[1], d[2], d[3], n);
       });
-      light(666 - cam - 4, lightAt(T));
+      var u = Tt - TP,
+        ls = u < -1500 ? 2 : u < -700 ? 1 : u < 2400 ? 0 : u < 3400 ? 1 : 2;
+      light(666 - cam - 4, ls);
       R(0, 122, W, 6, "#CDBF9F");
       R(0, 122, W, 1, "#E6DCC2");
       R(0, 128, W, 22, "#4B4F5E");
@@ -1293,51 +759,31 @@
       for (i = 0; i < 4; i++) R(646 - cam, 130 + i * 5, 16, 3, "#E8E2C8");
       var off = Math.round(cam) % 16;
       for (i = -1; i < 31; i++) R(i * 16 - off, 138, 8, 1, "#E8E2C8");
-
-      /* urutan gambar: siswa, lajur atas (jauh), lajur bawah (dekat), lalu Indira PALING DEPAN */
-      if (cam < 260) drawStudents(T, cam);
-      drawTraffic(T, cam, 0);
-      drawTraffic(T, cam, 1);
-
-      var s2 = m.s2,
-        pp = m.pp,
-        dx = ox - 62,
-        sx = m.sx,
-        sy = m.sy;
+      var s2 = cl((t - 16000) / 1200),
+        pp = cl((t - 2400) / 1800),
+        dx = ox - 62;
+      var sx = 212 + 43 * pp + 20 * cl((t - 6200) / 1500) + 12 * s2,
+        sy = -13 * (1 - pp) - 13 * s2;
       var mv = t > 6200 && t < 17200 && !paused,
         pm = mv || (t > 2400 && t < 4200),
         wf = pm ? ((t / 70) | 0) % 2 : 0,
         bob = (mv ? -(((t / 120) | 0) % 2) : 0) + sy,
-        f = ((T / 140) | 0) % 2,
-        du = Tt - TP;
-      /* sein kiri berkedip: bersiap jalan dari tepi, dan saat mendekati / masuk area kantor */
-      var bl =
-        ((t > 5800 && t < 6700) || (t > 15300 && t < 17200)) &&
-        !(((T / 250) | 0) % 2);
-      /* nengok: sebelum berangkat, saat berhenti di lampu merah, sebelum belok ke kantor */
-      var lkw = T > 1900 && T < 2300 ? 1 : 0,
-        lkr =
-          (t > 5600 && t < 5950) ||
-          (paused && ((du > 900 && du < 1500) || (du > 2700 && du < 3200))) ||
-          (t > 15600 && t < 15950)
-            ? 1
-            : 0,
-        lkd = t > 17400 && t < 17750 ? 1 : 0;
+        f = ((T / 140) | 0) % 2;
       if (T < 3500) scooterFront(222, 125);
-      else if (t < 17200) scooter(sx, wf, GY + bob, 0, 0, bl);
+      else if (t < 17200) scooter(sx, wf, bob);
       else scooterFront(ox - 36, 127);
       var cu = function (y) {
         return ox - 13 + Math.sin(((118 - y) / 4) * 0.9) * 8 - 4;
       };
       var gy = GY + sy + 2;
-      if (T < 3500) girl(86 + (T / 3500) * 126, 128, f, 0, false, false, lkw);
-      else if (T < 3900) girl(212 + (10 * (T - 3500)) / 400, 128, 0, 0, false, false, 0);
-      else if (t < 4200) girl(sx + 10, gy, f, 0, false, true, 0);
+      if (T < 3500) girl(86 + (T / 3500) * 126, 127, f, 0, false);
+      else if (T < 3900) girl(212 + (10 * (T - 3500)) / 400, 127, 0, 0, false);
+      else if (t < 4200) girl(sx + 10, gy, f, 0, false, true);
       else if (t < 6200) {
-        girl(sx + 10, gy, 0, t > 5300 ? 1 : 0, false, false, lkr);
+        girl(sx + 10, gy, 0, t > 5300 ? 1 : 0, false);
         if (t > 4800 && t < 5800) spark(sx + 10, gy, t);
-      } else if (t < 17200) girl(sx + 6, GY + bob - 12, 0, 1, true, false, lkr);
-      else if (t < 18000) girl(dx, 127, 0, 3, false, false, lkd);
+      } else if (t < 17200) girl(sx + 6, GY + bob - 12, 0, 1, true);
+      else if (t < 18000) girl(dx, 127, 0, 3, false);
       else if (t < 18800) {
         girl(dx, 127, 0, t > 18400 ? 2 : 3, false);
         spark(dx, 127, t);
@@ -1354,7 +800,7 @@
           2,
           false,
         );
-      if (mv) R(sx - 4 - (((t / 100) % 3) | 0) * 3, GY + sy - 3, 3, 2, "#D8D2C0");
+      if (mv) R(sx - 4 - (((t / 100) % 3) | 0) * 3, GY - 3, 3, 2, "#D8D2C0");
       for (i = 0; i < 20; i++) {
         var lx = (i * 47 + T / 22 + Math.sin(T / 400 + i) * 6) % W,
           ly = (T / 28 + i * 37) % 150;

@@ -77,8 +77,8 @@
   update();
 
   /* ===== Pop-up: elemen muncul membal saat masuk layar (waktu dibuka maupun di-scroll).
-     Begitu keluar layar elemen disembunyikan lagi, jadi pop-up ngulang tiap kembali.
-     Kelas .rv / .pop ada di style.css. Jeda antar elemen diatur lewat --d. */
+    Begitu keluar layar elemen disembunyikan lagi, jadi pop-up ngulang tiap kembali.
+    Kelas .rv / .pop ada di style.css. Jeda antar elemen diatur lewat --d. */
   var POP =
     ".pxw,.info,.info>*,main>section h2,.sub,.tabs,.abp .card,.part,.nx," +
     ".tl li,.chip,.pc,.l3>div,.thanks,.cc," +
@@ -174,8 +174,8 @@
   });
 
   /* ===== Hero: animasi pixel art 16-bit (canvas 480x160, background transparan) =====
-     Alur: keluar sekolah > pakai jaket+helm > jalanan (kamera bergeser) > kantor muncul >
-     tiba, ganti baju kerja > naik tangga melingkar ke lantai 2. Suasana musim gugur. */
+    Alur: keluar sekolah > pakai jaket+helm > jalanan (kamera bergeser) > kantor muncul >
+    tiba, ganti baju kerja > naik tangga melingkar ke lantai 2. Suasana musim gugur. */
   var cv = $("#px");
   if (cv) {
     var g = cv.getContext("2d"),
@@ -716,6 +716,186 @@
         R(x + p[0] - 1, y + p[1], 3, 1, "#FFD84D");
       });
     }
+    /* ===== Siswa lalu-lalang di sekolah + kendaraan di jalan ===== */
+    function wheelS(cx, cy) {
+      R(cx - 3, cy - 1, 7, 3, "#14161C");
+      R(cx - 1, cy - 3, 3, 7, "#14161C");
+      R(cx - 2, cy - 2, 5, 5, "#14161C");
+      R(cx, cy, 1, 1, "#C7CCD4");
+    }
+    function porsche(x, y, c) {
+      R(x + 1, y - 6, 32, 3, c);
+      R(x + 4, y - 8, 22, 2, c);
+      R(x + 9, y - 11, 13, 3, c);
+      R(x + 1, y - 8, 3, 1, c);
+      R(x + 10, y - 10, 5, 2, "#A9D6EE");
+      R(x + 16, y - 10, 5, 2, "#A9D6EE");
+      R(x + 26, y - 7, 7, 2, c);
+      R(x + 31, y - 6, 3, 2, c);
+      R(x + 32, y - 7, 2, 2, "#FFF6C8");
+      R(x, y - 6, 2, 2, "#E02");
+      R(x + 1, y - 3, 32, 1, "#14161C");
+      wheelS(x + 8, y - 3);
+      wheelS(x + 26, y - 3);
+    }
+    function ninja(x, y, c) {
+      wheelS(x + 4, y - 3);
+      wheelS(x + 17, y - 3);
+      R(x + 7, y - 7, 9, 3, c);
+      R(x + 12, y - 9, 6, 3, c);
+      R(x + 6, y - 9, 6, 2, c);
+      R(x, y - 8, 3, 2, c);
+      R(x + 2, y - 8, 5, 1, "#222");
+      R(x + 15, y - 11, 3, 2, "#A9D6EE");
+      R(x + 18, y - 8, 2, 2, "#FFF6C8");
+      R(x - 1, y - 5, 5, 1, "#C7CCD4");
+      R(x + 6, y - 12, 7, 3, "#222");
+      R(x + 11, y - 10, 5, 1, "#222");
+      R(x + 7, y - 9, 3, 3, "#222");
+      R(x + 9, y - 6, 2, 2, "#222");
+      R(x + 12, y - 15, 4, 4, "#222");
+      R(x + 15, y - 14, 1, 2, "#A9D6EE");
+    }
+    /* [waktu mulai (ms), arah (1 kanan / -1 kiri), jenis, warna, dasar roda y, kecepatan px/ms] */
+    var TRAF = [
+      [1800, 1, "n", "#2FBF3F", 136, 0.12],
+      [5000, -1, "p", "#D01820", 133, 0.085],
+      [9000, 1, "p", "#F2C200", 137, 0.08],
+      [12400, -1, "n", "#FF7A1A", 134, 0.13],
+      [16200, -1, "p", "#C7CCD4", 133, 0.085],
+      [21000, -1, "n", "#2FBF3F", 135, 0.12],
+      [25500, 1, "p", "#D01820", 136, 0.085],
+      [29500, 1, "n", "#3A7BD8", 134, 0.12],
+    ];
+    function mirrored(x, w, draw) {
+      g.save();
+      g.translate(2 * x + w, 0);
+      g.scale(-1, 1);
+      draw();
+      g.restore();
+    }
+    function traffic(T) {
+      TRAF.forEach(function (v) {
+        var d = T - v[0];
+        if (d < 0) return;
+        var x = Math.round(v[1] > 0 ? -50 + v[5] * d : W + 20 - v[5] * d);
+        if (x < -50 || x > W + 20) return;
+        var w = v[2] === "p" ? 34 : 21,
+          draw = function () {
+            (v[2] === "p" ? porsche : ninja)(x, v[4], v[3]);
+          };
+        if (v[1] > 0) draw();
+        else mirrored(x, w, draw);
+      });
+    }
+    function student(x, y, f, L) {
+      var top = "#D8DDEA",
+        a = f ? 1 : 0,
+        ax = x + 4 + (f ? 1 : -1);
+      if (L.st === "pony") R(x - 1, y - 22, 2, 7, L.hair);
+      if (L.st === "bob") R(x, y - 23, 3, 8, L.hair);
+      R(x + 1, y - 24, 7, 3, L.hair);
+      if (L.st === "bule") {
+        R(x + 1, y - 25, 8, 2, L.hair);
+        R(x + 7, y - 23, 2, 2, L.hair);
+      }
+      R(x + 2, y - 21, 6, 4, L.skin);
+      if (L.st === "bule") {
+        R(x + 6, y - 20, 1, 1, L.eye);
+        R(x + 7, y - 18, 1, 1, "#E3A58A");
+      } else R(x + 6, y - 20, 1, 1, "#222");
+      R(x + 2, y - 17, 5, 8, top);
+      R(x + 3, y - 17, 3, 1, "#fff");
+      R(x + 4, y - 16, 1, 5, "#7F8FB0");
+      R(x + 4, y - 14, 1, 1, "#2B3A66");
+      R(x + 4, y - 12, 1, 1, "#2B3A66");
+      R(x + 2, y - 10, 5, 1, "#111");
+      if (L.skirt) {
+        R(x + 2, y - 9, 5, 3, L.skirt);
+        R(x + 3 + a, y - 3, 1, 3, L.skin);
+        R(x + 5 - a, y - 3, 1, 3, L.skin);
+      } else {
+        R(x + 2, y - 9, 5, 5, L.pants);
+        R(x + 3 + a, y - 4, 1, 4, L.pants);
+        R(x + 5 - a, y - 4, 1, 4, L.pants);
+      }
+      R(x + 3 + a, y - 1, 2, 1, "#111");
+      R(x + 5 - a, y - 1, 2, 1, "#111");
+      R(ax, y - 16, 1, 2, top);
+      R(ax, y - 14, 1, 4, L.skin);
+    }
+    /* [x kiri, x kanan, y kaki, durasi bolak-balik (ms), geser waktu, tampilan] */
+    var STU = [
+      [
+        14,
+        72,
+        125,
+        9000,
+        0,
+        {
+          skin: "#F7D6B8",
+          hair: "#D4A84A",
+          eye: "#3B7BD8",
+          st: "bule",
+          pants: "#6A6F78",
+        },
+      ],
+      [
+        112,
+        172,
+        124,
+        10000,
+        3000,
+        { skin: "#F2C6A0", hair: "#1A1414", st: "bob", skirt: "#7F96BA" },
+      ],
+      [
+        24,
+        96,
+        127,
+        11000,
+        5500,
+        { skin: "#E8B88A", hair: "#1A1414", st: "crop", pants: "#6A6F78" },
+      ],
+      [
+        120,
+        182,
+        126,
+        8500,
+        1500,
+        { skin: "#F2C6A0", hair: "#3A2416", st: "pony", skirt: "#7F96BA" },
+      ],
+    ];
+    function students(T, cam) {
+      STU.forEach(function (d) {
+        var u = ((T + d[4]) % d[3]) / d[3],
+          p,
+          dir,
+          moving = true;
+        if (u < 0.4) {
+          p = u / 0.4;
+          dir = 1;
+        } else if (u < 0.5) {
+          p = 1;
+          dir = 1;
+          moving = false;
+        } else if (u < 0.9) {
+          p = 1 - (u - 0.5) / 0.4;
+          dir = -1;
+        } else {
+          p = 0;
+          dir = -1;
+          moving = false;
+        }
+        var x = Math.round(d[0] + (d[1] - d[0]) * p - cam),
+          f = moving ? ((T / 160) | 0) % 2 : 0;
+        if (x < -12 || x > W) return;
+        if (dir > 0) student(x, d[2], f, d[5]);
+        else
+          mirrored(x, 9, function () {
+            student(x, d[2], f, d[5]);
+          });
+      });
+    }
     function frame(T) {
       var Tt = T - 1500,
         t = Tt < TP ? Tt : Tt < TP + PZ ? TP : Tt - PZ,
@@ -759,6 +939,7 @@
       for (i = 0; i < 4; i++) R(646 - cam, 130 + i * 5, 16, 3, "#E8E2C8");
       var off = Math.round(cam) % 16;
       for (i = -1; i < 31; i++) R(i * 16 - off, 138, 8, 1, "#E8E2C8");
+      traffic(T);
       var s2 = cl((t - 16000) / 1200),
         pp = cl((t - 2400) / 1800),
         dx = ox - 62;
@@ -772,6 +953,7 @@
       if (T < 3500) scooterFront(222, 125);
       else if (t < 17200) scooter(sx, wf, bob);
       else scooterFront(ox - 36, 127);
+      if (cam < 200) students(T, cam);
       var cu = function (y) {
         return ox - 13 + Math.sin(((118 - y) / 4) * 0.9) * 8 - 4;
       };

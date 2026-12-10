@@ -429,7 +429,7 @@
     </main>
 
     <script>
-      // Klik menu: scroll halus, tapi alamat tetap bersih (tanpa #)
+      // bikin halaman ilang bagian #home dll jadi bersih gitu lohhh yaaaa
       document
         .querySelectorAll('a[href^="/#"], a[href^="#"]')
         .forEach(function (link) {
@@ -443,7 +443,7 @@
           });
         });
 
-      // Kalau datang dari halaman lain lewat link /#projects:
+      // kaya #projects dll itu udah keubah jadi lebih rapi
       // scroll ke bagian itu lalu hapus # dari alamat
       window.addEventListener("load", function () {
         if (location.hash) {
